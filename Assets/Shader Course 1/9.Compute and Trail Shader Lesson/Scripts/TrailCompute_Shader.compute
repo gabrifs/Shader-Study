@@ -1,0 +1,18 @@
+#pragma kernel Move
+
+RWStructuredBuffer<float3> buffer;
+
+float3 position; // Trail GameObject's Position
+float velocity;
+
+[numthreads(16,1,1)] // We'll use only the threads on the X field for this one
+void Move (uint3 id : SV_DispatchThreadID)
+{
+	float d = distance(buffer[id.x], position);
+	if (d > 0.01f) 
+	{
+		// This will create a vector from our particle point position to our object position
+		float3 dir = normalize(position - buffer[id.x]);
+		buffer[id.x] += dir * (velocity / id.x); // We divide our velocity by id.x so each particle has a different speed
+	}
+}

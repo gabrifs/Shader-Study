@@ -1,0 +1,24 @@
+// Each #kernel tells which function to compile; you can have many kernels
+#pragma kernel CSMain
+
+// Create a RenderTexture with enableRandomWrite flag and set it
+// with cs.SetTexture
+//RWTexture2D<float4> Result;
+RWStructuredBuffer<float3> buffer;
+
+// Important: The "RW" before the names means that the variable is "Read and Write", 
+// which means we can manually modify its values, which is not possible on the normal shader
+// For example, this wouldn't be possible on the normal shader:
+// RWStructuredBuffer<float3> buffer;
+// buffer[id] = float3(0.5f, 2f, 6f);
+// This is really powerfull because we can change the shader's particles position and other properties in real-time
+
+[numthreads(8,8,1)] // Here we define our thread amounts for X, Y and Z, which is our computing power for this shader
+// Our ID is a uint3 because we receive 3 ID values, one for each thread
+void CSMain (uint3 id : SV_DispatchThreadID)
+{
+    // TODO: insert actual code here!
+
+    buffer[id.x + id.y] = float3(0, 0, 0);
+    //Result[id.xy] = float4(id.x & id.y, (id.x & 15)/15.0, (id.y & 15)/15.0, 0.0);
+}

@@ -1,0 +1,48 @@
+#pragma kernel Move
+
+RWStructuredBuffer<float3> buffer;
+
+float3 position;
+float velocity;
+float maxHeight;
+float radius;
+
+[numthreads(50, 1, 1)]
+void Move(uint3 id : SV_DispatchThreadID)
+{
+	// Here we calculate a position offset, so all the particles don't stay on the same X and Z positions
+	// We also set a positive offset for even buffers and negative offset for odd buffers, so they all don't just stand in a linear line
+	float positionOffset = id.x * (radius / 10.0f);
+	if (id.x % 2 != 0)
+		positionOffset *= -1;
+
+	// Here we calculate both the X and Z distances applying our offset
+	float xDist = distance(buffer[id.x].x, (position.x + positionOffset));
+	float zDist = distance(buffer[id.x].z, (position.z + positionOffset));
+
+	if (xDist > 0.01f || zDist > 0.01f)
+	{
+		// Here we calculate our target directions for X and Z and then update our buffer
+		float3 xDir = (position.x + positionOffset) - buffer[id.x].x;
+		float3 zDir = (position.z + positionOffset) - buffer[id.x].z;
+
+		buffer[id.x].x += xDir * (velocity / id.x);
+		buffer[id.x].z += zDir * (velocity / id.x);
+	}
+
+	// Here we check our current Height based on our anchored GameObject's Height and compare with our Max Height 
+	// in order to know if we should move the particle up or reset its position
+	float currentHeight = buffer[id.x].y - position.y;
+	if (currentHeight < maxHeight)
+	{
+		float velocityMultiplier = id.x;
+		if (id.x % 2 != 0)
+			velocityMultiplier = velocityMultiplier / 2;
+
+		buffer[id.x].y += 0.01f * (velocity / velocityMultiplier);
+	}
+	else
+	{
+		buffer[id.x].y = position.y;
+	}
+}
